@@ -35,12 +35,20 @@ class User extends Authenticatable
     /**
      * Get the user's initials
      */
+    // public function initials(): string
+    // {
+    //     return Str::of($this->name)
+    //         ->explode(' ')
+    //         ->take(2)
+    //         ->map(fn ($word) => Str::substr($word, 0, 1))
+    //         ->implode('');
+    // }
+
     public function initials(): string
-    {
-        return Str::of($this->name)
-            ->explode(' ')
-            ->take(2)
-            ->map(fn ($word) => Str::substr($word, 0, 1))
-            ->implode('');
-    }
+{
+    return collect(explode(' ', $this->name))
+        ->map(fn ($word) => strtoupper(substr($word, 0, 1)))
+        ->take(2)
+        ->implode('');
+}
 }
