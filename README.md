@@ -1,31 +1,186 @@
-# Laravel + Livewire Starter Kit
+# Laravel Blog Admin
 
-## Introduction
+A blog application built with Laravel, Livewire, Fortify,Flux UI and Tailwind CSS. The public site displays published posts, while authenticated users can manage posts, categories, tags, profile settings, and two-factor authentication.
 
-Our Laravel + [Livewire](https://livewire.laravel.com) starter kit provides a robust, modern starting point for building Laravel applications with a Livewire frontend.
+## Requirements
 
-Livewire is a powerful way of building dynamic, reactive, frontend UIs using just PHP. It's a great fit for teams that primarily use Blade templates and are looking for a simpler alternative to JavaScript-driven SPA frameworks like React and Vue.
+- PHP 8.3 or newer
+- Composer 2
+- Node.js and npm (Node.js 22 is used by the CI workflow)
+- MySQL
+- phpMyAdmin or another MySQL administration tool
 
-This Livewire starter kit utilizes Livewire 4, TypeScript, Tailwind, and the [Flux UI](https://fluxui.dev) component library.
+The application uses Laravel 13, Livewire 4, and Vite.
 
-If you are looking for the alternate configurations of this starter kit, they can be found in the following branches:
+## Installation
 
-- [workos](https://github.com/laravel/livewire-starter-kit/tree/workos) - if WorkOS is selected for authentication
+Clone the repository and enter the project directory:
 
-## Official Documentation
+```bash
+git clone <repository-url>
+cd laravel-blog-admin
+```
 
-Documentation for all Laravel starter kits can be found on the [Laravel website](https://laravel.com/docs/starter-kits).
+Install the PHP and frontend dependencies, then create the environment file:
 
-## Contributing
+```bash
+composer install
+cp .env.example .env
+php artisan key:generate
+npm install
+```
 
-Thank you for considering contributing to our starter kit! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+## Database setup
 
-All contributions to the Starter Kits from now on should be made through [Maestro](https://github.com/laravel/maestro).
+Create a new MySQL database using phpMyAdmin. For example:
 
-## Code of Conduct
+```text
+Database name: laravel_blog_admin
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Open the `.env` file and configure the MySQL connection:
 
-## License
+```dotenv
+APP_NAME="Laravel Blog Admin"
+APP_ENV=local
+APP_DEBUG=true
+APP_URL=http://127.0.0.1:8000
 
-The Laravel + Livewire starter kit is open-sourced software licensed under the MIT license.
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=laravel_blog_admin
+DB_USERNAME=root
+DB_PASSWORD=
+```
+
+Update `DB_USERNAME` and `DB_PASSWORD` if your local MySQL installation uses different credentials.
+
+Run the migrations and seed the demo user:
+
+```bash
+php artisan migrate --seed
+```
+
+Create the public storage link so uploaded post thumbnails can be displayed:
+
+```bash
+php artisan storage:link
+```
+
+The database seeder creates this local account:
+
+```text
+Email:    test@example.com
+Password: password
+```
+
+Change or remove this account before deploying the application.
+
+## Mail configuration
+
+The default configuration uses log mail, so emails are written to the Laravel log instead of being delivered:
+
+```dotenv
+MAIL_MAILER=log
+```
+
+Configure an SMTP mail provider in `.env` if the application needs to send registration, password reset, verification, or post-published emails.
+
+## Running the application
+
+For development, run Laravel and Vite in separate terminals.
+
+Terminal 1:
+
+```bash
+php artisan serve
+```
+
+Terminal 2:
+
+```bash
+npm run dev
+```
+
+Open [http://127.0.0.1:8000](http://127.0.0.1:8000).
+
+Alternatively, start the web server, queue listener, log viewer, and Vite together:
+
+```bash
+composer run dev
+```
+
+Build frontend assets with:
+
+```bash
+npm run build
+```
+
+## Main routes
+
+| URL | Purpose |
+| --- | --- |
+| `/` | Welcome page |
+| `/blog` | Published blog posts |
+| `/blog/{slug}` | Individual published post |
+| `/register` | User registration |
+| `/login` | User login |
+| `/dashboard` | Authenticated dashboard |
+| `/admin/posts` | Post management |
+| `/admin/categories` | Category management |
+| `/admin/tags` | Tag management |
+| `/settings/profile` | Profile settings |
+| `/settings/security` | Password and two-factor settings |
+
+The admin routes require authentication.
+
+## Testing and code quality
+
+Run the test suite:
+
+```bash
+php artisan test
+```
+
+Check formatting without changing files:
+
+```bash
+composer lint:check
+```
+
+Format PHP files with Laravel Pint:
+
+```bash
+composer lint
+```
+
+Run the complete local quality check:
+
+```bash
+composer test
+```
+
+## Useful maintenance commands
+
+```bash
+php artisan route:list
+php artisan migrate:fresh --seed
+php artisan optimize:clear
+php artisan storage:link
+```
+
+`migrate:fresh --seed` deletes all existing database tables, so use it only when resetting a local database.
+
+## Project structure
+
+```text
+app/                         Application models, mail, actions, and providers
+database/migrations/         Database schema
+database/seeders/            Demo data
+resources/views/             Blade and Livewire views
+resources/css/                Tailwind styles
+resources/js/                JavaScript entrypoint
+routes/                      Web and settings routes
+tests/                       Feature and unit tests
+```
